@@ -14,6 +14,7 @@ import type { Favorite } from "../../src/lib/favorites";
 import { best } from "../../src/lib/find";
 import { isMbid, plain } from "../../src/lib/ids";
 import { distance, hexFrom, roughly, strongest, toHex, toOklch } from "../../src/lib/oklch";
+import { ownerFrom } from "../../src/lib/owner";
 import { roleNames, shortRoles } from "../../src/lib/roles";
 
 test("a stripe in the colour of the page can still be seen, others keep their colour", () => {
@@ -176,4 +177,15 @@ test("a crate fits into a link and comes out the same", () => {
   const [long] = unpack(pack([album(1, "🎵".repeat(200))]))!;
   expect([...long!.title]).toHaveLength(60);
   for (const broken of ["", "AQ", "%%%", "zzzz", pack(some).slice(0, -5)]) expect(unpack(broken), broken).toBeNull();
+});
+
+test("the live site isn't built without a name and address, other builds show what is missing", () => {
+  const all = { IMPRESSUM_NAME: "Erika Mustermann", IMPRESSUM_STREET: "Musterstraße 1", IMPRESSUM_CITY: "12345 Musterstadt", IMPRESSUM_EMAIL: "erika@example.com" };
+  expect(ownerFrom({ ...all, VERCEL_ENV: "production" })).toMatchObject({ name: "Erika Mustermann", email: "erika@example.com" });
+  for (const name of Object.keys(all)) {
+    for (const value of [undefined, " "]) {
+      expect(() => ownerFrom({ ...all, [name]: value, VERCEL_ENV: "production" })).toThrow(name);
+      for (const VERCEL_ENV of [undefined, "preview"]) expect(Object.values(ownerFrom({ ...all, [name]: value, VERCEL_ENV }))).toContain(`[${name} is missing]`);
+    }
+  }
 });

@@ -13,6 +13,19 @@ test("Spotify loads only after a click, and only its songs have a button", async
   expect(outside).toHaveLength(1);
 });
 
+test("the note beside the songs says what Spotify gets, and fits on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const path of [`/album/${NIGHT_FERRY}`, `/artist/${ARTIST.id}`]) {
+    await page.goto(path);
+    const note = page.getByText("Playing a song loads Spotify, which gets your IP address and sets cookies.");
+    await expect(note).toBeVisible();
+    await expect(note.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/datenschutz#english");
+    const { x, width } = (await note.boundingBox())!;
+    expect(x + width, path).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+});
+
 test("plays on when the page changes, and closes", async ({ page }) => {
   await page.goto(`/album/${NIGHT_FERRY}`);
   await page.getByRole("button", { name: "Play Lamplight" }).click();
