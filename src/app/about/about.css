@@ -45,7 +45,7 @@
 .barcode p b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* The credits on the sleeve say the same */
-body:has(.back-sleeve) > footer { display: none; }
+body:has(.back-sleeve) > footer > p { display: none; }
 
 @media (min-width: 821px) {
   .back-sleeve { --width: clamp(760px, min(100vh - 100px, 100vw - 60px), 1300px); --spine: 14px; margin-bottom: 12px; }

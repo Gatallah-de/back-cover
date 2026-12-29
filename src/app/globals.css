@@ -226,6 +226,8 @@ body:has(.player) .hits { max-height: clamp(150px, 100dvh - 320px, 560px); }
 .lines { width: 100%; }
 .lines i { display: block; height: 14px; margin-top: 14px; border-radius: 3px; background: color-mix(in srgb, currentColor 18%, transparent); animation: wait 1.4s ease-in-out infinite alternate; }
 footer { padding-block: 28px; font-size: 15px; }
+footer nav { display: flex; gap: 22px; }
+footer nav a { padding-block: 11px; }
 
 @keyframes rise { from { transform: translateY(101%); } }
 @keyframes step { from { transform: translateY(24px); opacity: 0; } }

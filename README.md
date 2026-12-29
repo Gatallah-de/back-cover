@@ -79,6 +79,8 @@ Then open http://localhost:3000.
 
 It works without any keys, except for the "Most played songs" on artist pages. For those, get a free token from [ListenBrainz](https://listenbrainz.org/settings/), copy `.env.example` to `.env.local` and put the token there.
 
+The Impressum and the privacy page take the name and address from the `IMPRESSUM_…` variables in `.env.example`. The live site on Vercel isn't built if one is missing. Everywhere else a placeholder is shown.
+
 ## Test it
 
 ```
