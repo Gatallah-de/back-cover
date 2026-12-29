@@ -7,7 +7,9 @@ import { preview } from "@/lib/preview";
 
 const title = "Datenschutz";
 const description = "Datenschutzerklärung und privacy policy: what Back Cover stores, and what happens when you play a song.";
-export const metadata: Metadata = { title, description, alternates: { canonical: "/datenschutz" }, openGraph: preview({ title: `${title} — Back Cover`, description }) };
+export const metadata: Metadata = {
+  title, description, robots: { index: false }, alternates: { canonical: "/datenschutz" }, openGraph: preview({ title: `${title} — Back Cover`, description }),
+};
 
 export default function DatenschutzPage() {
   return (
@@ -59,7 +61,7 @@ function German() {
         </section>
         <section>
           <h2>Wenn du schreibst</h2>
-          <p className="bio">Schreibst du eine E-Mail, werden deine Adresse und deine Nachricht verarbeitet, um dir zu antworten. Das ist ein berechtigtes Interesse (Art. 6 Abs. 1 Buchst. f DSGVO). Sie werden gelöscht, wenn die Sache erledigt ist und keine gesetzliche Pflicht dagegen spricht. Du kannst auch auf <a href="https://github.com/Gatallah-de/back-cover/issues">GitHub</a> fragen. Dort ist deine Nachricht öffentlich, und es gelten die Regeln von GitHub.</p>
+          <p className="bio">Schreibst du eine E-Mail, werden deine Adresse und deine Nachricht verarbeitet, um dir zu antworten. E-Mails werden bei meinem E-Mail-Anbieter gespeichert. Das ist ein berechtigtes Interesse (Art. 6 Abs. 1 Buchst. f DSGVO). Sie werden gelöscht, wenn die Sache erledigt ist und keine gesetzliche Pflicht dagegen spricht. Du kannst auch auf <a href="https://github.com/Gatallah-de/back-cover/issues">GitHub</a> fragen. Dort ist deine Nachricht öffentlich, und es gelten die Regeln von GitHub.</p>
         </section>
         <section>
           <h2>Namen in den Credits</h2>
@@ -117,7 +119,7 @@ function English() {
         </section>
         <section>
           <h2>When you write</h2>
-          <p className="bio">If you send an e-mail, your address and your message are processed to answer you. This is a legitimate interest (Art. 6 para. 1 lit. f GDPR). They are deleted once the matter is settled, unless the law requires keeping them. You can also ask on <a href="https://github.com/Gatallah-de/back-cover/issues">GitHub</a>. Your message is public there, and GitHub’s rules apply.</p>
+          <p className="bio">If you send an e-mail, your address and your message are processed to answer you. E-mails are stored with my e-mail provider. This is a legitimate interest (Art. 6 para. 1 lit. f GDPR). They are deleted once the matter is settled, unless the law requires keeping them. You can also ask on <a href="https://github.com/Gatallah-de/back-cover/issues">GitHub</a>. Your message is public there, and GitHub’s rules apply.</p>
         </section>
         <section>
           <h2>Names in the credits</h2>

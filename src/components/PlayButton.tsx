@@ -65,5 +65,5 @@ function Told({ ids, songs }: { ids: Playable; songs?: number | undefined }) {
 }
 
 const Note = ({ hidden }: { hidden: boolean }) => (
-  <p className="tell" style={hidden ? { visibility: "hidden" } : undefined}>Playing a song loads Spotify, which sets cookies. <Link href="/datenschutz#english">Privacy</Link></p>
+  <p className="tell" style={hidden ? { visibility: "hidden" } : undefined}>Playing a song loads Spotify, which gets your IP address and sets cookies. <Link href="/datenschutz#english">Privacy</Link></p>
 );

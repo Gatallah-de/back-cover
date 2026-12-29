@@ -32,12 +32,16 @@ test("the links in the footer work with the keyboard, also while a song plays", 
   }
 });
 
-test("the Impressum isn't for search engines, but they may read that", async ({ page, request }) => {
-  await page.goto("/impressum");
-  await expect(page.getByRole("heading", { name: "Angaben gemäß § 18 Abs. 1 MStV" })).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  expect(await (await request.get("/robots.txt")).text()).not.toContain("impressum");
-  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("impressum");
+test("both pages aren't for search engines, but they may read that", async ({ page, request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const [name, href] of LINKS) {
+    await page.goto(href);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    expect(robots).not.toContain(href);
+    expect(sitemap).not.toContain(href);
+  }
 });
 
 test("the old address of the privacy page leads to the English text", async ({ page }) => {
