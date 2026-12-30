@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import stored from "../../src/data/colours.json" with { type: "json" };
 import days from "../../src/data/days.json" with { type: "json" };
 import known from "../../src/data/known.json" with { type: "json" };
-import { BLOCKED, isBlocked } from "../../src/lib/blocked";
+import { BLOCKED, isBlocked, sleeveColour } from "../../src/lib/blocked";
 import { cleanText, saysYears } from "../../src/lib/bio";
 import { contrast, DAY, difference, inkOn, NIGHT, themeOf, VISIBLE, visibleOn, type Palette } from "../../src/lib/colours";
 import { connect, levelOf, mainRoles, type Graph, type Level } from "../../src/lib/connect";
@@ -84,6 +84,10 @@ test("blocked covers are known in any spelling, and their colours aren't stored"
   for (const id of BLOCKED) {
     expect(isMbid(id) && id === id.toLowerCase(), id).toBe(true);
     expect(id in stored, id).toBe(false);
+    const colour = sleeveColour(id);
+    if (!colour) continue;
+    const { bg, two } = themeOf([[colour, 100]]);
+    for (const hex of [bg, two]) expect(contrast(hex, inkOn(hex)), id).toBeGreaterThanOrEqual(5);
   }
 });
 

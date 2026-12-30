@@ -2,14 +2,18 @@
 // Used by most pages and /api/colours.
 import "server-only";
 import stored from "@/data/colours.json";
-import { BLOCKED, isBlocked } from "@/lib/blocked";
+import { BLOCKED, isBlocked, sleeveColour } from "@/lib/blocked";
 import { themeOf, type Palette, type Palettes } from "@/lib/colours";
 import { extract } from "@/lib/extract";
 import { USER_AGENT } from "@/lib/site";
 import { cached, inTime, MONTH } from "./cache";
 
-/** Null: a blocked cover, so nobody goes and reads its colours. */
-const builtIn: Palettes = { ...(stored as unknown as Palettes), ...Object.fromEntries([...BLOCKED].map((id) => [id, null])) };
+/** What a blocked album has instead of the colours of its cover. Null: none, so nobody goes and reads them. */
+function ownPalette(id: string): Palette | null {
+  const colour = sleeveColour(id);
+  return colour ? [[colour, 100]] : null;
+}
+const builtIn: Palettes = { ...(stored as unknown as Palettes), ...Object.fromEntries([...BLOCKED].map((id) => [id, ownPalette(id)])) };
 
 const fromCover = cached("colours", MONTH, async (id: string): Promise<Palette | null> => {
   if (isBlocked(id)) return null;

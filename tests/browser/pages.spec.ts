@@ -2,9 +2,9 @@
 // Run by npm test.
 import days from "../../src/data/days.json" with { type: "json" };
 import known from "../../src/data/known.json" with { type: "json" };
-import { ALBUMS, ARTIST, BLOCKED_COVER, BUSY, HIDDEN, IDA, MISSING, NEIGHBOUR, NIGHT_FERRY, NO_COVER } from "../world.mjs";
-import { isBlocked } from "../../src/lib/blocked";
-import { DAY, NIGHT } from "../../src/lib/colours";
+import { ALBUMS, ARTIST, BLOCKED_COLOURED, BLOCKED_COVER, BUSY, HIDDEN, IDA, MISSING, NEIGHBOUR, NIGHT_FERRY, NO_COVER } from "../world.mjs";
+import { isBlocked, sleeveColour } from "../../src/lib/blocked";
+import { DAY, inkOn, NIGHT } from "../../src/lib/colours";
 import { recordOf, type Days } from "../../src/lib/days";
 import { expect, test } from "./fixtures";
 
@@ -32,7 +32,7 @@ test("the record of the day is the same on the home page and for other programs,
   const answer = await request.get("/api/record-of-the-day");
   const day = await answer.json();
   const [id, title, artist, year] = recordOf(days as unknown as Days, day.date);
-  expect(day).toMatchObject({ title, artist, year, colour: isBlocked(id) ? null : expect.stringMatching(/^#[0-9a-f]{6}$/), page: expect.stringContaining(`/album/${id}`), cover: isBlocked(id) ? null : expect.stringContaining(`/cover/${id}/640.webp`) });
+  expect(day).toMatchObject({ title, artist, year, colour: isBlocked(id) ? sleeveColour(id) ?? null : expect.stringMatching(/^#[0-9a-f]{6}$/), page: expect.stringContaining(`/album/${id}`), cover: isBlocked(id) ? null : expect.stringContaining(`/cover/${id}/640.webp`) });
   expect(answer.headers()["cache-control"]).toMatch(/s-maxage=[1-9]/);
   await page.goto("/");
   await expect(page.locator(".day h2")).toHaveText(title);
@@ -186,6 +186,20 @@ test("an album with a blocked cover keeps its page and songs, and shows its titl
   await expect(page.locator(`.sleeve[data-cover="${BLOCKED_COVER}"]`).first()).toHaveText("Behind the Curtain");
   await expect(page.locator(`img[data-cover="${BLOCKED_COVER}"]`)).toHaveCount(0);
   expect(asked).toEqual([]);
+});
+
+test("a blocked album with its own colour has it on the sleeve, the page and in link previews", async ({ page, request }) => {
+  const colour = sleeveColour(BLOCKED_COLOURED)!;
+  await page.goto(`/album/${BLOCKED_COLOURED}`);
+  const sleeve = page.locator(".big .sleeve");
+  await expect(sleeve).toHaveText("The Quiet Room");
+  await expect(sleeve).toHaveCSS("background-color", rgb(colour));
+  await expect(sleeve).toHaveCSS("color", rgb(inkOn(colour)));
+  await expect(page.locator("body")).toHaveCSS("background-color", rgb(colour));
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", colour); // Discord draws it beside the link
+  await page.goto(`/artist/${HIDDEN}`);
+  await expect(page.locator(`.covers .sleeve[data-cover="${BLOCKED_COLOURED}"]`)).toHaveCSS("background-color", rgb(colour));
+  expect((await request.get(`/cover/${BLOCKED_COLOURED}/320.webp`)).status()).toBe(404);
 });
 
 test("the big cover is there at once, and the sharp one takes its place without a gap or a jump", async ({ page }) => {
