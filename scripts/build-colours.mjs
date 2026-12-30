@@ -4,6 +4,7 @@
 // Covers the archive doesn't have are listed in .cache/no-cover.json and not asked for again.
 // Run: node scripts/build-colours.mjs   (Node 22.18 or newer, an hour or more from scratch)
 import fs from "node:fs";
+import { isBlocked } from "../src/lib/blocked.ts";
 import { extract } from "../src/lib/extract.ts";
 import { USER_AGENT } from "../src/lib/site.ts";
 
@@ -22,7 +23,7 @@ const save = () => { write(OUT, colours); write(NONE, [...none]); };
 
 const data = (name) => read(`src/data/${name}.json`);
 const all = [...new Set([...data("seeds").map((s) => s.cover), ...Object.keys(data("known").albums), ...data("famous").albums.map((a) => a[0])])];
-const ids = all.filter((id) => !(id in colours) && !none.has(id));
+const ids = all.filter((id) => !(id in colours) && !none.has(id) && !isBlocked(id));
 const total = all.length;
 const before = total - ids.length;
 const todo = ids.length;

@@ -1,0 +1,38 @@
+// Covers this site never shows. The album, its songs and its page stay, with a text sleeve.
+// Used by everything that fetches, sends or shows covers.
+
+/**
+ * MusicBrainz release groups. An album can have several, so look for all of them.
+ * To block another one: add it here and take its line out of data/colours.json.
+ */
+export const BLOCKED: ReadonlySet<string> = new Set([
+  // Scorpions, Virgin Killer: the album, sets with another album, the single
+  "49688214-8984-3529-9f28-065262d5c845",
+  "7384e526-a63f-39a3-bf49-108fa7469757",
+  "9eda7cb3-e3f0-4c1e-9ba9-d587d29a25a4",
+  "35132f88-1e29-4185-8bd7-377fd19a0c95",
+  "8a01d23e-fb79-4e24-988c-d9d8ea85e427",
+  "afbf4eae-a722-3236-945a-9f5045976107", // Blind Faith, Blind Faith
+  "dcdee807-7a10-44c6-8e33-36625d8579ba", // Death Grips, No Love Deep Web
+  // Nirvana, Nevermind: the album, other versions, sessions, demos, singles
+  "1b022e01-4da6-387b-8658-8678046e4cef",
+  "9007f156-33a8-40a1-a29a-4b47d6192005",
+  "fbf5ad0f-4da4-3529-8bb4-03a66b01b863",
+  "21590daa-5b86-327d-b090-05f2546d2d4a",
+  "7278fd8c-6087-4a0b-a914-53d80ef32e33",
+  "f12e9382-7d56-4a07-8893-b0a44b288312",
+  // Led Zeppelin, Houses of the Holy: the album, the revised versions
+  "9b5006e5-b276-3a05-bcdd-8d986842320b",
+  "02bbe7ea-8c32-367e-a6c1-718e53389c02",
+  "4014a73d-f070-34f8-a54e-cc7e4d33628c", // Bow Wow Wow, See Jungle! See Jungle!
+  "138b17a9-9f83-4aa5-9b98-679c633920f3", // Bow Wow Wow, The Last of the Mohicans
+  // George Harrison, The Concert for Bangladesh: the album, the single
+  "c9b2898a-112c-3600-b085-b470c8b0a9b1",
+  "ff2707d7-99f1-458a-9691-7c0055a1e82f",
+  "26e5c005-a9f1-364b-a4b5-c80c72f3a3f8", // Caetano Veloso, Jóia
+  "3a032793-ecc7-3d8b-9552-d9bb2464e636", // Van Halen, Balance
+  "f044212a-c6dd-40a6-8781-31c93069aea0", // Yeah Yeah Yeahs, Mosquito
+]);
+
+/** The archive takes IDs in capitals too. */
+export const isBlocked = (id: string) => BLOCKED.has(id.toLowerCase());

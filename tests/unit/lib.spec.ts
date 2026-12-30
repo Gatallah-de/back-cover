@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import stored from "../../src/data/colours.json" with { type: "json" };
 import days from "../../src/data/days.json" with { type: "json" };
 import known from "../../src/data/known.json" with { type: "json" };
+import { BLOCKED, isBlocked } from "../../src/lib/blocked";
 import { cleanText, saysYears } from "../../src/lib/bio";
 import { contrast, DAY, difference, inkOn, NIGHT, themeOf, VISIBLE, visibleOn, type Palette } from "../../src/lib/colours";
 import { connect, levelOf, mainRoles, type Graph, type Level } from "../../src/lib/connect";
@@ -75,6 +76,15 @@ test("knows an ID when it sees one, and compares names without accents", () => {
   expect(isMbid("12fab6b9-4eaf-33b0-963e-cae03ac332fe")).toBe(true);
   expect(isMbid("3yY2gUcIsjMr8hjo51PoJ8")).toBe(false);
   expect(plain("Björk – “Homogénic”!")).toBe("bjork homogenic");
+});
+
+test("blocked covers are known in any spelling, and their colours aren't stored", () => {
+  expect(isBlocked("49688214-8984-3529-9F28-065262D5C845")).toBe(true);
+  expect(isBlocked("12fab6b9-4eaf-33b0-963e-cae03ac332fe")).toBe(false);
+  for (const id of BLOCKED) {
+    expect(isMbid(id) && id === id.toLowerCase(), id).toBe(true);
+    expect(id in stored, id).toBe(false);
+  }
 });
 
 /** People are the rows: album and role level of each credit. */
