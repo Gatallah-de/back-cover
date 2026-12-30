@@ -1,11 +1,11 @@
 // Tests for link previews.
 // Run by npm test.
 import sharp from "sharp";
-import { ARTIST, NIGHT_FERRY, NO_COVER } from "../world.mjs";
+import { ARTIST, BLOCKED_COVER, NIGHT_FERRY, NO_COVER } from "../world.mjs";
 import { expect, test } from "./fixtures";
 
 const SITE = ["/", "/explore", "/explore/colour", "/explore/years", "/explore/connected", "/about", "/favorites", "/crate", "/impressum", "/datenschutz"];
-const COVER = [`/album/${NIGHT_FERRY}`, `/album/${NO_COVER}`, `/artist/${ARTIST.id}`, "/explore/colour?c=ff8800", "/explore/years?year=1977"];
+const COVER = [`/album/${NIGHT_FERRY}`, `/album/${NO_COVER}`, `/album/${BLOCKED_COVER}`, `/artist/${ARTIST.id}`, "/explore/colour?c=ff8800", "/explore/years?year=1977"];
 
 for (const path of [...SITE, ...COVER]) test(`a link to ${path} has a title, a text and a picture of the size it says`, async ({ request, isMobile }) => {
   test.skip(isMobile, "the same everywhere");

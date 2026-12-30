@@ -1,7 +1,8 @@
 // Loads covers and pages at night, so they are quick during the day.
 // Called by Vercel at the times in vercel.json.
 import { NextRequest, NextResponse } from "next/server";
-import { checkCover } from "@/server/covers";
+import { BLOCKED } from "@/lib/blocked";
+import { checkCover, removeStored } from "@/server/covers";
 import { knownIds } from "@/server/known";
 import { getAlbum, getArtist, getBio, getCredits, getMembers, getSimilar, getTopTracks } from "@/server/music";
 import { idle } from "@/server/musicbrainz";
@@ -45,6 +46,7 @@ export async function GET(req: NextRequest) {
     await jobs[(first + i) % jobs.length]!().then(() => done++, () => failed++);
     await idle(); // refreshes of old entries run in the background
   }
+  await Promise.all([...BLOCKED].map(removeStored));
   const covers = await checkCovers(run % 4, start + BUDGET);
   const result = { first, done, failed, total: jobs.length, covers, seconds: Math.round((Date.now() - start) / 1000) };
   console.log("Nightly loading:", JSON.stringify(result));

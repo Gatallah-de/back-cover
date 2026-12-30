@@ -2,8 +2,9 @@
 // Used by /cover and the nightly job.
 import "server-only";
 import sharp from "sharp";
+import { isBlocked } from "@/lib/blocked";
 import { USER_AGENT } from "@/lib/site";
-import { cached, isCached, within, YEAR } from "./cache";
+import { cached, isCached, replaceStored, within, YEAR } from "./cache";
 import { storedWidths, type Width } from "./stored";
 
 const COVERS = process.env.COVERS_URL ?? "https://coverartarchive.org";
@@ -47,9 +48,14 @@ function original(id: string) {
 
 // Throws if there is no cover, so that is never stored. The cache holds text, hence base64.
 const stored = cached("cover", YEAR, async (id: string, width: string) =>
-  (await shrink(await original(id), Number(width) as Width)).toString("base64"),
+  isBlocked(id) ? "" : (await shrink(await original(id), Number(width) as Width)).toString("base64"),
 );
 const allWidths = (id: string) => storedWidths(id).map((width) => stored(id, String(width)));
+
+/** A cover that was blocked later may still be in the lasting cache, which outlives deployments. Puts nothing in its place. */
+export async function removeStored(id: string) {
+  await Promise.allSettled([160, 320, 640].map((width) => replaceStored("cover", id, String(width))));
+}
 
 /** After a cover had to be fetched: stores its other widths too, made from the same picture. */
 export async function storeRest(id: string) {
@@ -62,9 +68,11 @@ export type Found = { image: Buffer; /** A smaller picture, because the right on
 
 /** Null: there is no cover. Throws if the archive doesn't answer. */
 export async function getCover(id: string, width: Width): Promise<Found | null> {
+  if (isBlocked(id)) return null;
+  const load = () => fromArchive(id, sourcesFor(width), LONGEST).then((picture) => shrink(picture, width));
   const right = storedWidths(id).includes(width)
-    ? stored(id, String(width)).then((text) => Buffer.from(text, "base64"))
-    : fromArchive(id, sourcesFor(width), LONGEST).then((picture) => shrink(picture, width));
+    ? stored(id, String(width)).then((text) => (text ? Buffer.from(text, "base64") : load())) // empty: it was blocked once
+    : load();
   let missing = false;
   const image = await within(
     right.catch((e) => {

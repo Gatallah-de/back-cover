@@ -2,8 +2,9 @@
 // Asked by Cover for every picture, and by WhatsApp and others for link previews.
 import { after } from "next/server";
 import sharp from "sharp";
+import { isBlocked } from "@/lib/blocked";
 import { isMbid } from "@/lib/ids";
-import { getCover, storeRest, type Found } from "@/server/covers";
+import { getCover, removeStored, storeRest, type Found } from "@/server/covers";
 import type { Width } from "@/server/stored";
 
 export const maxDuration = 30;
@@ -29,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     if (isPreview) return instead("no-store");
     return new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } });
   } finally {
-    after(() => storeRest(id)); // also when the right picture is still on its way
+    after(() => (isBlocked(id) ? removeStored(id) : storeRest(id))); // also when the right picture is still on its way
   }
   if (!found) {
     const cache = "public, max-age=3600, s-maxage=86400";

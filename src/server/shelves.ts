@@ -2,6 +2,7 @@
 // Used by Search by colour and Travel through the years.
 import "server-only";
 import famous from "@/data/famous.json";
+import { isBlocked } from "@/lib/blocked";
 import type { Palettes } from "@/lib/colours";
 import { distance, roughly, toOklch, type Oklch } from "@/lib/oklch";
 import { knownColours } from "./colours";
@@ -15,16 +16,16 @@ type Album = { row: Row; colours: { colour: Oklch; share: number }[] };
 const MOST = 20;
 const FIRST_YEAR = 1960;
 
-/** Albums and EPs whose cover we have, best known first. Some are in the list twice. */
+/** Albums and EPs whose cover we have or have blocked, best known first. Some are in the list twice. */
 const albums: Album[] = [];
 const seen = new Set<string>();
 for (const row of famous.albums as Row[]) {
   const [id, title, artist, year] = row;
   const palette = knownColours([id])[id];
   const name = `${title} ${artist} ${year}`.toLowerCase();
-  if (!palette || seen.has(name)) continue;
+  if ((!palette && !isBlocked(id)) || seen.has(name)) continue;
   seen.add(name);
-  albums.push({ row, colours: palette.map(([hex, share]) => ({ colour: toOklch(hex), share })) });
+  albums.push({ row, colours: (palette ?? []).map(([hex, share]) => ({ colour: toOklch(hex), share })) });
 }
 
 const shelf = (list: Album[]): Shelf => ({

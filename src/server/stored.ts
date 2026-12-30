@@ -1,6 +1,7 @@
 // Decides which covers we keep, and how large.
 // Used by covers.ts, /cover and the nightly job.
 import "server-only";
+import { isBlocked } from "@/lib/blocked";
 import { berlinDate } from "@/lib/days";
 import { recordOfTheDay } from "./days";
 import { homeRecords, knownIds } from "./known";
@@ -17,7 +18,7 @@ const WIDEST: Width[] = [160, 320, 640];
 const LIST = new Map<string, Width[]>([
   ...knownIds().albums.map((id) => [id, [160, 320]] as [string, Width[]]),
   ...homeRecords().map(({ id }) => [id, WIDEST] as [string, Width[]]),
-]);
+].filter(([id]) => !isBlocked(id)));
 
 const DAY = 24 * 60 * 60 * 1000;
 /** Tomorrow's record too, so the nightly job has its large cover ready before midnight. */

@@ -2,6 +2,7 @@
 // The covers the browser has already loaded, so they can be shown again at once.
 // Also reads the colours of a cover from its picture, if they aren't known yet.
 // Used by Cover, Stripes and Surprise, and by the movement between pages (lib/motion).
+import { isBlocked } from "./blocked";
 import type { Palette } from "./colours";
 import { coloursOfCover, keepPalettes } from "./cover-colours";
 import { extract, SIDE } from "./palette";
@@ -31,7 +32,7 @@ const loading = new Map<string, Promise<void>>();
 
 /** Loads a cover before it is needed. Resolves in any case, also when there is none. */
 export function fetchPicture(id: string, width: 160 | 320): Promise<void> {
-  if (pictures.has(id)) return Promise.resolve();
+  if (pictures.has(id) || isBlocked(id)) return Promise.resolve();
   const src = `/cover/${id}/${width}.webp`;
   const current = loading.get(src);
   if (current) return current;

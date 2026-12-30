@@ -2,6 +2,7 @@
 // Used by the home page and the two addresses for other programs.
 import "server-only";
 import data from "@/data/days.json";
+import { isBlocked } from "@/lib/blocked";
 import { berlinDate, recordOf, type DayRow, type Days } from "@/lib/days";
 import { SITE_URL } from "@/lib/site";
 import { tintOf } from "./colours";
@@ -16,8 +17,8 @@ export const answerOf = ([id, title, artist, year, line]: DayRow, width: 320 | 6
   title,
   artist,
   year,
-  colour: tintOf(id),
-  cover: `${SITE_URL}/cover/${id}/${width}.webp`,
+  colour: tintOf(id) ?? null,
+  cover: isBlocked(id) ? null : `${SITE_URL}/cover/${id}/${width}.webp`,
   page: `${SITE_URL}/album/${id}`,
   line: line?.replace(/[[\]]/g, "") ?? null,
 });

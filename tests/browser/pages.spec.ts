@@ -2,7 +2,8 @@
 // Run by npm test.
 import days from "../../src/data/days.json" with { type: "json" };
 import known from "../../src/data/known.json" with { type: "json" };
-import { ALBUMS, ARTIST, BUSY, IDA, MISSING, NEIGHBOUR, NIGHT_FERRY, NO_COVER } from "../world.mjs";
+import { ALBUMS, ARTIST, BLOCKED_COVER, BUSY, HIDDEN, IDA, MISSING, NEIGHBOUR, NIGHT_FERRY, NO_COVER } from "../world.mjs";
+import { isBlocked } from "../../src/lib/blocked";
 import { DAY, NIGHT } from "../../src/lib/colours";
 import { recordOf, type Days } from "../../src/lib/days";
 import { expect, test } from "./fixtures";
@@ -31,7 +32,7 @@ test("the record of the day is the same on the home page and for other programs,
   const answer = await request.get("/api/record-of-the-day");
   const day = await answer.json();
   const [id, title, artist, year] = recordOf(days as unknown as Days, day.date);
-  expect(day).toMatchObject({ title, artist, year, colour: expect.stringMatching(/^#[0-9a-f]{6}$/), page: expect.stringContaining(`/album/${id}`), cover: expect.stringContaining(`/cover/${id}/640.webp`) });
+  expect(day).toMatchObject({ title, artist, year, colour: isBlocked(id) ? null : expect.stringMatching(/^#[0-9a-f]{6}$/), page: expect.stringContaining(`/album/${id}`), cover: isBlocked(id) ? null : expect.stringContaining(`/cover/${id}/640.webp`) });
   expect(answer.headers()["cache-control"]).toMatch(/s-maxage=[1-9]/);
   await page.goto("/");
   await expect(page.locator(".day h2")).toHaveText(title);
@@ -156,6 +157,35 @@ test("from an artist to an album and back, to the same place", async ({ page }) 
 test("an album without a cover shows its title instead", async ({ page }) => {
   await page.goto(`/album/${NO_COVER}`);
   await expect(page.locator(".big .sleeve")).toHaveText("Other Rooms");
+});
+
+test("a blocked cover returns no picture, in any size, and no colours", async ({ request, isMobile }) => {
+  test.skip(isMobile, "the same everywhere");
+  for (const id of [BLOCKED_COVER, BLOCKED_COVER.toUpperCase()]) {
+    for (const size of ["160.webp", "320.webp", "640.webp"]) {
+      const answer = await request.get(`/cover/${id}/${size}`);
+      expect(answer.status(), size).toBe(404);
+      expect(await answer.body(), size).toHaveLength(0);
+    }
+    const shared = await request.get(`/cover/${id}/preview.jpg`, { maxRedirects: 0 });
+    expect(shared.status()).toBe(302);
+    expect(shared.headers().location).toBe("/preview-square.png");
+    expect(await (await request.get(`/api/colours?ids=${id}`)).json()).toEqual({ [id]: null });
+  }
+});
+
+test("an album with a blocked cover keeps its page and songs, and shows its title instead", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => { if (r.url().includes(`/cover/${BLOCKED_COVER}`)) asked.push(r.url()); });
+  await page.goto(`/album/${BLOCKED_COVER}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Behind the Curtain");
+  await expect(page.locator(".big .sleeve")).toHaveText("Behind the Curtain");
+  await expect(page.locator(".tracks li")).toHaveCount(2);
+  await expect(page.locator("body")).toHaveCSS("background-color", rgb(DAY.bg));
+  await page.goto(`/artist/${HIDDEN}`);
+  await expect(page.locator(`.sleeve[data-cover="${BLOCKED_COVER}"]`).first()).toHaveText("Behind the Curtain");
+  await expect(page.locator(`img[data-cover="${BLOCKED_COVER}"]`)).toHaveCount(0);
+  expect(asked).toEqual([]);
 });
 
 test("the big cover is there at once, and the sharp one takes its place without a gap or a jump", async ({ page }) => {

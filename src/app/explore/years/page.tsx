@@ -11,7 +11,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 const title = "Travel through the years";
 const description = `The most played records of each year, from ${YEARS[0]} to today.`;
-const LINES = YEARS.map((year) => tintOf(recordsOf(year).items[0]!.id)!);
+const LINES = YEARS.map((year) => recordsOf(year).items.map(({ id }) => tintOf(id)).find(Boolean)!);
 
 const yearOf = async ({ searchParams }: Props) => {
   const year = Number((await searchParams).year);

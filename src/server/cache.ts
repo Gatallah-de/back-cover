@@ -60,6 +60,13 @@ export function cached<A extends string[], T>(name: string, seconds: number, loa
   };
 }
 
+/**
+ * Overwrites what is stored for these arguments with what the loader of `cached` returns now, even if the
+ * old result is still fresh. Next has no way to delete a single one.
+ */
+export const replaceStored = (name: string, ...args: string[]) =>
+  unstable_cache(call, ["v1", name], { revalidate: 1 })(name, ...args); // the lifetime isn't part of the key
+
 /** The longest anyone waits before seeing "Try again": 8 seconds, minus the way there and back. */
 const PATIENCE = 7500;
 

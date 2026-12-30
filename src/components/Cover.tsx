@@ -2,6 +2,7 @@
 // An album cover that gets sharper step by step, or a plain sleeve if there is none.
 // Used wherever a cover is shown.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { isBlocked } from "@/lib/blocked";
 import { drawCover, keepPicture, pictureOf, widthOf } from "@/lib/pictures";
 
 type Props = {
@@ -109,7 +110,7 @@ function Picture({ id, title, sizes, className = "", eager = false, decorative =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!id || missing) {
+  if (!id || missing || isBlocked(id)) {
     return (
       <span data-cover={id} className={`cover sleeve ${className}`} aria-hidden={decorative || undefined}>
         <span>{title}</span>
