@@ -2,7 +2,8 @@
 // An album cover that gets sharper step by step, or a plain sleeve if there is none.
 // Used wherever a cover is shown.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { isBlocked } from "@/lib/blocked";
+import { isBlocked, sleeveColour } from "@/lib/blocked";
+import { inkOn } from "@/lib/colours";
 import { drawCover, keepPicture, pictureOf, widthOf } from "@/lib/pictures";
 
 type Props = {
@@ -111,8 +112,15 @@ function Picture({ id, title, sizes, className = "", eager = false, decorative =
   }, []);
 
   if (!id || missing || isBlocked(id)) {
+    const colour = id && sleeveColour(id);
     return (
-      <span data-cover={id} className={`cover sleeve ${className}`} aria-hidden={decorative || undefined}>
+      <span
+        data-cover={id}
+        data-own={colour ? true : undefined}
+        className={`cover sleeve ${className}`}
+        style={colour ? { background: colour, color: inkOn(colour) } : undefined}
+        aria-hidden={decorative || undefined}
+      >
         <span>{title}</span>
       </span>
     );

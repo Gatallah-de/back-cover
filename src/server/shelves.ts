@@ -25,7 +25,8 @@ for (const row of famous.albums as Row[]) {
   const name = `${title} ${artist} ${year}`.toLowerCase();
   if ((!palette && !isBlocked(id)) || seen.has(name)) continue;
   seen.add(name);
-  albums.push({ row, colours: (palette ?? []).map(([hex, share]) => ({ colour: toOklch(hex), share })) });
+  // Search by colour is about covers, so a blocked one has nothing to find there
+  albums.push({ row, colours: (isBlocked(id) ? [] : palette!).map(([hex, share]) => ({ colour: toOklch(hex), share })) });
 }
 
 const shelf = (list: Album[]): Shelf => ({

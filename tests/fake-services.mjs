@@ -5,7 +5,7 @@
  */
 import { appendFileSync } from "node:fs";
 import sharp from "sharp";
-import { ALBUMS, ARTIST, BLOCKED_COVER, BUSY, HIDDEN, IDA, LATE, NEIGHBOUR, PEOPLE, ROWS, UNEXPECTED, WIKIDATA } from "./world.mjs";
+import { ALBUMS, ARTIST, BLOCKED_COLOURED, BLOCKED_COVER, BUSY, HIDDEN, IDA, LATE, NEIGHBOUR, PEOPLE, ROWS, UNEXPECTED, WIKIDATA } from "./world.mjs";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 const albumOf = (id) => ALBUMS.find((a) => a.id === id);
@@ -14,7 +14,7 @@ const artistCredit = (a) => [{ name: nameOf(a.by), joinphrase: "", artist: { id:
 const recording = (a, i) => `${a.id.slice(0, -4)}${String(9000 + i)}`;
 
 async function cover(id) {
-  if (id.toLowerCase() === BLOCKED_COVER) return; // nobody may ask for it, so this fails the test run
+  if ([BLOCKED_COLOURED, BLOCKED_COVER].includes(id.toLowerCase())) return; // nobody may ask for it, so this fails the test run
   if (albumOf(id)?.noCover) return new Response(null, { status: 404 });
   if (albumOf(id)?.slowCover) await new Promise((r) => setTimeout(r, 3000));
   const hue = parseInt(id.slice(-4), 16) % 360;

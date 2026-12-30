@@ -44,7 +44,7 @@ Two addresses answer with JSON, for example for a bot:
 }
 ```
 
-`colour` is the main colour of the cover. For the few covers this site doesn't show (`src/lib/blocked.ts`), `colour` and `cover` are `null`. `line` is `null` if there is nothing to tell. Only the record of the day has a `date`. Its cover is up to 640 pixels wide, the others 320.
+`colour` is the main colour of the cover. For the few covers this site doesn't show (`src/lib/blocked.ts`), `cover` is `null`, and `colour` is one chosen by hand or `null`. `line` is `null` if there is nothing to tell. Only the record of the day has a `date`. Its cover is up to 640 pixels wide, the others 320.
 
 The record of the day is cached until midnight in Berlin, for an hour at most. The random one is cached for 5 seconds, so two quick requests can get the same record. More than about 30 requests a minute from one IP address get the status 429, and `Retry-After` says how many seconds to wait. Each copy of the server counts for itself, and cached answers don't count.
 
