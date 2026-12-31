@@ -24,6 +24,9 @@ export const ROWS = [2, 3, 10, 40].map((count) => ({ count, by: id(200 + count) 
 /** An artist with one cover that takes long. */
 export const LATE = id(300);
 
+/** An artist with one cover that only comes when it is asked for again. */
+export const FLAKY = id(320);
+
 /** An artist with an album whose cover is blocked. It needs an ID from src/lib/blocked.ts, so it is the same in every run. */
 export const HIDDEN = id(310);
 export const BLOCKED_COVER = "49688214-8984-3529-9f28-065262d5c845";
@@ -39,6 +42,7 @@ export const ALBUMS = [
   { id: id(125), by: IDA, title: "Ida Alone", date: "2001-02-03", plays: 300, tracks: ["Attic"] },
   ...ROWS.flatMap(({ by, count }) => Array.from({ length: count }, (_, i) => ({ id: id(count * 1000 + i), by, title: `Row ${count} Record ${i + 1}`, date: `${1950 + i + (i % 3 ? 0 : 1)}-0${1 + (i % 9)}-01`, plays: 10, tracks: ["One"] }))),
   ...Array.from({ length: 4 }, (_, i) => ({ id: id(140 + i), by: LATE, title: `Late ${i + 1}`, date: `${1990 + i}-01-01`, plays: 10, slowCover: i === 1, tracks: ["One"] })),
+  ...Array.from({ length: 2 }, (_, i) => ({ id: id(150 + i), by: FLAKY, title: `Flaky ${i + 1}`, date: `${1990 + i}-01-01`, plays: 10, flakyCover: i === 1, tracks: ["One"] })),
   { id: BLOCKED_COVER, by: HIDDEN, title: "Behind the Curtain", date: "1976-01-01", plays: 10, tracks: ["Velvet", "Rope"] },
   { id: BLOCKED_COLOURED, by: HIDDEN, title: "The Quiet Room", date: "1978-01-01", plays: 10, tracks: ["Chair"] },
   { id: id(131), by: LATE, title: "Slow Tide", date: "1998-01-01", plays: 10, slowCredits: true, tracks: ["Ebb", "Flood"] },
