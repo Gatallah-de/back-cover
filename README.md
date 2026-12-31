@@ -58,7 +58,7 @@ The record of the day is cached until midnight in Berlin, for an hour at most. T
 | Texts about artists | [Wikipedia](https://www.wikipedia.org) |
 | Songs to play | Spotify's embedded player |
 
-There is no database. The server asks these services when someone opens a page and keeps the answers for up to a month. MusicBrainz allows one request per second, so a page nobody has opened before can take a few seconds. After 8 seconds at most, it shows what it has and a "Try again" button.
+There is no database. The server asks these services when someone opens a page and keeps the answers for up to a month. Finished pages of artists, albums and people are kept too, for up to a month after they were made, so only the first visitor waits. Nothing loads before a click. MusicBrainz allows one request per second, so a page nobody has opened before can take a few seconds. After 8 seconds at most, it shows what it has and a "Try again" button.
 
 Well-known artists and albums are also stored in `src/data`. That makes the search quick. The scripts that build these files are in `scripts`. The lines about people are written one by one in `scripts/day-lines.txt`, and `build-days.mjs` checks them against the credits.
 

@@ -34,9 +34,9 @@ export default function AboutPage() {
               <Track at="A2" title="Where the data comes from">From free projects that anyone can add to. They are in the credits below.</Track>
             </div>
             <div className="side">
-              <Track at="B1" title="Wrong or missing credits">If a credit is wrong or missing, fix it on MusicBrainz. It shows up here within about a month.</Track>
+              <Track at="B1" title="Wrong or missing credits">If a credit is wrong or missing, fix it on MusicBrainz. It shows up here within a month or two.</Track>
               <Track at="B2" title="Privacy">
-                There is no login and no tracking, and your favourites stay in this browser. The site itself sets no cookies, but Spotify does once you play a song. <Link href="/datenschutz#english">More about privacy</Link>
+                There is no login and no tracking, and your favourites stay in this browser. The site itself sets no cookies, but Spotify does once you play a song. <Link href="/datenschutz#english" prefetch={false}>More about privacy</Link>
               </Track>
             </div>
           </div>

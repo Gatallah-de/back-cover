@@ -48,7 +48,7 @@ Good to know before you start: `src/app` holds the pages, `src/components` the p
 
 15. **`src/server/musicbrainz.ts`** asks only one question per second and doesn't give up straight away.
     *Exercise:* work out on paper when the third of three simultaneous questions starts.
-16. **`src/server/cache.ts`** keeps answers and makes sure nobody waits longer than 8 seconds.
+16. **`src/server/cache.ts`** keeps answers and makes sure nobody waits longer than 8 seconds. **`src/server/kept.ts`** decides how long a finished page is kept.
     *Exercise:* explain in your own words why a function given to `cached` has to throw when something fails, instead of returning nothing.
 17. **`src/server/music.ts`** puts an artist or album together from several answers.
     *Exercise:* find out which edition of your favourite album provides the track numbers, and why.

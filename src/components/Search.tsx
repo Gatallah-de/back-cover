@@ -3,7 +3,6 @@
 // Used by the header and the home page.
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ahead } from "@/lib/ahead";
 import { answer, best, matches, unpack, type Hit, type Result, type Row as Known } from "@/lib/find";
 import { plain, type Kind } from "@/lib/ids";
 import { leave } from "@/lib/motion/leave";
@@ -119,9 +118,7 @@ export default function Search({ large = false }: { large?: boolean }) {
     if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !rows.length) return;
     e.preventDefault();
     setOpen(true);
-    const next = e.key === "ArrowDown" ? (active + 1) % rows.length : (active <= 0 ? rows.length : active) - 1;
-    setActive(next);
-    void ahead(router, `/${rows[next]!.kind}/${rows[next]!.id}`);
+    setActive(e.key === "ArrowDown" ? (active + 1) % rows.length : (active <= 0 ? rows.length : active) - 1);
   };
 
   let message = "";

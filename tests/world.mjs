@@ -41,9 +41,11 @@ export const ALBUMS = [
   ...Array.from({ length: 4 }, (_, i) => ({ id: id(140 + i), by: LATE, title: `Late ${i + 1}`, date: `${1990 + i}-01-01`, plays: 10, slowCover: i === 1, tracks: ["One"] })),
   { id: BLOCKED_COVER, by: HIDDEN, title: "Behind the Curtain", date: "1976-01-01", plays: 10, tracks: ["Velvet", "Rope"] },
   { id: BLOCKED_COLOURED, by: HIDDEN, title: "The Quiet Room", date: "1978-01-01", plays: 10, tracks: ["Chair"] },
+  { id: id(131), by: LATE, title: "Slow Tide", date: "1998-01-01", plays: 10, slowCredits: true, tracks: ["Ebb", "Flood"] },
   { id: id(130), by: NEIGHBOUR.id, title: "Other Rooms", date: "1999-09-09", plays: 700, noCover: true, tracks: ["Hall", "Stairs"] },
 ];
 export const NIGHT_FERRY = ALBUMS[0].id;
 export const NO_COVER = ALBUMS.at(-1).id;
+export const SLOW = id(131); // its credits take longer than the first look at a page
 export const BUSY = id(999); // for this album, no service answers
 export const MISSING = id(404);

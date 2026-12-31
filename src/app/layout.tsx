@@ -35,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="main" tabIndex={-1}>{children}</main>
         <footer className="wrap">
           <p>Data from <a href="https://musicbrainz.org">MusicBrainz</a> and <a href="https://listenbrainz.org">ListenBrainz</a>, covers from the <a href="https://coverartarchive.org">Cover Art Archive</a>, texts from <a href="https://www.wikipedia.org">Wikipedia</a>. Covers belong to their owners.</p>
-          <nav aria-label="Legal"><Link href="/impressum" lang="de">Impressum</Link><Link href="/datenschutz" lang="de">Datenschutz</Link></nav>
+          <nav aria-label="Legal"><Link href="/impressum" prefetch={false} lang="de">Impressum</Link><Link href="/datenschutz" prefetch={false} lang="de">Datenschutz</Link></nav>
         </footer>
         <Player />
         <Motion />

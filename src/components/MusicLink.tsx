@@ -1,11 +1,10 @@
 "use client";
-// A link to an album or artist. Loads the page in advance and lets its cover fly there.
+// A link to an album or artist. Lets its cover fly there.
 // Used wherever a record or artist is linked.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Kind } from "@/lib/ids";
 import { leave } from "@/lib/motion/leave";
-import { useAhead } from "@/lib/ahead";
 
 export type Glimpse = { title: string; sub?: string | undefined; cover?: string | undefined };
 
@@ -21,10 +20,8 @@ export const opensHere = (e: React.MouseEvent) => e.button === 0 && !e.metaKey &
 /** Link to an artist or album. Remembers what it showed, so the next page starts with that. */
 export default function MusicLink({ kind, id, title, sub, cover, className, children, label, tabIndex }: Props) {
   const href = `/${kind}/${id}`;
-  const ahead = useAhead(href);
   return (
     <Link
-      {...ahead}
       href={href}
       prefetch={false}
       className={className}

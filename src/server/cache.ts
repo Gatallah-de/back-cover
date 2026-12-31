@@ -68,10 +68,7 @@ export const replaceStored = (name: string, ...args: string[]) =>
   unstable_cache(call, ["v1", name], { revalidate: 1 })(name, ...args); // the lifetime isn't part of the key
 
 /** The longest anyone waits before seeing "Try again": 8 seconds, minus the way there and back. */
-const PATIENCE = 7500;
-
-/** When a page has to be finished. */
-export const deadline = () => Date.now() + PATIENCE;
+export const PATIENCE = 7500;
 
 /**
  * Rejects once `until` has passed. The work itself goes on after the response,

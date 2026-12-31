@@ -2,10 +2,10 @@
 // Next.js shows it at /album/<MusicBrainz ID>.
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { Suspense } from "react";
 import Cover from "@/components/Cover";
 import FavButton from "@/components/FavButton";
+import Finish from "@/components/Finish";
 import Fitted from "@/components/Fitted";
 import Loading, { Lines } from "@/components/Loading";
 import MusicLink from "@/components/MusicLink";
@@ -21,21 +21,26 @@ import { joined } from "@/lib/roles";
 import { longDate } from "@/lib/format";
 import { isMbid } from "@/lib/ids";
 import { preview } from "@/lib/preview";
-import { deadline, inTime, within } from "@/server/cache";
+import { inTime } from "@/server/cache";
 import { coloursOf, knownColours } from "@/server/colours";
+import { attempt, isComplete } from "@/server/kept";
 import { glimpseOf, knownAlbum } from "@/server/known";
 import { getPlayable, songList } from "@/server/spotify";
 import { linkable, linkableNow } from "@/server/people";
 import { byline, getAlbum, getCredits, getMembers, type Album, type Credits } from "@/server/music";
 
 export const maxDuration = 60;
+// Made on the first visit, then sent from the cache for up to 30 days. server/kept.ts decides for how long
+export const revalidate = 2592000;
+export const generateStaticParams = () => [];
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   if (!isMbid(id)) return { title: "Album", robots: { index: false } };
-  const album = await inTime(getAlbum(id)).catch(() => null);
+  const { until } = await attempt(`/album/${id}`);
+  const album = await inTime(getAlbum(id), until).catch(() => null);
   if (!album) return { title: knownAlbum(id)?.title ?? "Album" };
   const title = `${album.title} by ${byline(album)}`;
   const description = `Tracks and credits for ${title}: who played, sang and recorded it.`;
@@ -48,28 +53,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AlbumPage({ params }: Props) {
-  await connection(); // for every visit, never a page kept from the build or from someone else
   const { id } = await params;
   if (!isMbid(id)) notFound();
-  const until = deadline();
-  getCredits(id).catch(() => undefined); // the slowest part, so it starts first
+  const { first, until } = await attempt(`/album/${id}`);
+  const complete = isComplete("album", id, until);
   const later = coloursOf([id], until);
-  // A short head start: if the data is quick, the page arrives complete and with the right status code.
-  if ((await within(getAlbum(id), 200)) === null) notFound();
+  // Known before anything is shown, so the page gets the right status code
+  if ((await inTime(getAlbum(id), until).catch(() => undefined)) === null) notFound();
   return (
     <>
-      <Suspense fallback={<Loading id={id} page="album" known={glimpseOf("album", id) ?? { title: "Loading", cover: id }} colours={knownColours([id])} later={later} what="tracks and credits" />}>
-        <AlbumView id={id} until={until} later={later} />
-      </Suspense>
+      <AlbumView id={id} first={first} until={until} later={later} />
+      {!(await complete) && first && <Finish />}
     </>
   );
 }
 
-async function AlbumView({ id, until, later }: { id: string; until: number; later: Promise<Palettes> }) {
+async function AlbumView({ id, first, until, later }: { id: string; first: boolean; until: number; later: Promise<Palettes> }) {
   let album: Album | null;
   try {
     album = await inTime(getAlbum(id), until);
   } catch {
+    if (first) return <Loading id={id} page="album" known={glimpseOf("album", id) ?? { title: "Loading", cover: id }} colours={knownColours([id])} later={later} what="tracks and credits" />;
     const known = knownAlbum(id);
     return (
       <div className="wrap hero">
@@ -116,8 +120,8 @@ async function AlbumView({ id, until, later }: { id: string; until: number; late
       <section className="two" aria-labelledby="credits-h">
         <div className="wrap">
           <h2 id="credits-h">Credits</h2>
-          <Suspense fallback={<Lines>Loading the credits from MusicBrainz, this can take a few seconds</Lines>}>
-            <CreditText id={id} until={until} main={album.artists.map((a) => a.id)} titles={album.tracks.map((t) => t.title)} />
+          <Suspense>
+            <CreditText id={id} first={first} until={until} main={album.artists.map((a) => a.id)} titles={album.tracks.map((t) => t.title)} />
           </Suspense>
         </div>
       </section>
@@ -130,23 +134,21 @@ async function AlbumView({ id, until, later }: { id: string; until: number; late
 }
 
 /** The credits as one running text, like in a booklet. */
-async function CreditText({ id, until, main, titles }: { id: string; until: number; main: string[]; titles: string[] }) {
+async function CreditText({ id, first, until, main, titles }: { id: string; first: boolean; until: number; main: string[]; titles: string[] }) {
   let credits: Credits | null;
   // Without the members, the order is a little less good
   const members = inTime(Promise.all(main.map((a) => getMembers(a).catch(() => []))), until).catch(() => []);
   try {
     credits = await inTime(getCredits(id), until);
   } catch {
-    return <TryAgain>MusicBrainz is busy right now, so the credits didn’t load.</TryAgain>;
+    return first ? <Lines>Loading the credits from MusicBrainz, this can take a few seconds</Lines> : <TryAgain>MusicBrainz is busy right now, so the credits didn’t load.</TryAgain>;
   }
   if (!credits?.people.length) {
     return <p>MusicBrainz has no credits for this album yet. <a href={`https://musicbrainz.org/release-group/${id}`}>Anyone can add them.</a></p>;
   }
   const ids = credits.people.map((p) => p.id);
-  // eslint-disable-next-line react-hooks/purity -- runs once per request, on the server
-  const links = await inTime(linkable(id, ids), Math.min(until, Date.now() + 2500)).catch(() => linkableNow(id, ids));
-  // They only change the order, so nobody waits long for them
-  const band = (await within(members, 700)) ?? [];
+  const links = await inTime(linkable(id, ids), until).catch(() => linkableNow(id, ids));
+  const band = await members;
   const lines = creditLines(credits, titles, new Set([...main, ...band.flat()]));
   const numbered = (p: (typeof lines)[number]) => p.tracks.length > 0 && p.tracks.length < Math.min(12, titles.length) && !main.includes(p.id);
   return (

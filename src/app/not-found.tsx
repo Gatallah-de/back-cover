@@ -12,7 +12,7 @@ export default function NotFound() {
       <Paint />
       <h1 className="name">Nothing found</h1>
       <p>There is no artist or album at this address. Try the search at the top.</p>
-      <Link href="/" className="button">Go to the home page</Link>
+      <Link href="/" prefetch={false} className="button">Go to the home page</Link>
     </div>
   );
 }

@@ -3,7 +3,6 @@
 // Used by the home page.
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ahead } from "@/lib/ahead";
 import { leave } from "@/lib/motion/leave";
 import { fetchPicture } from "@/lib/pictures";
 import { remember } from "./MusicLink";
@@ -41,11 +40,7 @@ export default function Surprise() {
     router.push(`/album/${album.id}`);
   }
   // Chosen when the mouse gets here, so the click opens it without waiting
-  const prepare = () => void pick().then((album) => {
-    if (!album) return;
-    void fetchPicture(album.id, 320);
-    void ahead(router, `/album/${album.id}`);
-  });
+  const prepare = () => void pick().then((album) => album && fetchPicture(album.id, 320));
 
   return (
     <>
