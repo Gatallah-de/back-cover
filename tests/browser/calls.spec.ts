@@ -1,7 +1,13 @@
 // Tests that pages come from the cache and that nothing loads in the background: every call to the server counts.
 // Run by npm test.
-import { ARTIST, IDA, NIGHT_FERRY, SLOW } from "../world.mjs";
+import { ARTIST, FLAKY, HIDDEN, IDA, NIGHT_FERRY, SLOW } from "../world.mjs";
+import type { APIRequestContext } from "@playwright/test";
 import { expect, test } from "./fixtures";
+
+const WEEK = 7 * 24 * 60 * 60;
+/** For how many seconds the page of an artist is kept. */
+const keptFor = async (request: APIRequestContext, id: string) =>
+  Number(/s-maxage=(\d+)/.exec((await request.get(`/artist/${id}`)).headers()["cache-control"] ?? "")?.[1]);
 
 test("a page someone has opened before comes from the cache, wherever people come from", async ({ request, isMobile }) => {
   test.skip(isMobile, "the same everywhere");
@@ -20,6 +26,25 @@ test("a slow page shows what it has, gets the rest by itself, and is complete fo
   await expect(page.getByText("Loading the credits")).toHaveCount(0);
   expect(await (await request.get(`/album/${SLOW}`)).text()).toContain("Ada Winter");
   expect((await request.get(`/album/${SLOW}`)).headers()["x-nextjs-cache"]).toBe("HIT");
+});
+
+test("an artist page with a colour missing is only kept for ten minutes, and the next visit gets all of them", async ({ page, request, isMobile }) => {
+  test.skip(isMobile, "the cover only fails once");
+  expect(await keptFor(request, FLAKY)).toBe(600);
+  await page.goto(`/artist/${FLAKY}`);
+  await expect.poll(() => keptFor(request, FLAKY)).toBe(WEEK);
+});
+
+test("an artist page with all colours is kept for a week", async ({ page, request, isMobile }) => {
+  test.skip(isMobile, "the same everywhere");
+  await page.goto(`/artist/${ARTIST.id}`);
+  await expect.poll(() => keptFor(request, ARTIST.id)).toBe(WEEK);
+});
+
+test("blocked covers don't count as missing: their artist page is kept for a week too", async ({ page, request, isMobile }) => {
+  test.skip(isMobile, "the same everywhere");
+  await page.goto(`/artist/${HIDDEN}`);
+  await expect.poll(() => keptFor(request, HIDDEN)).toBe(WEEK);
 });
 
 test("no link loads its page before someone clicks it", async ({ page, isMobile }) => {

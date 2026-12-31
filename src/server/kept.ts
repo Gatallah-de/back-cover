@@ -12,7 +12,7 @@ import { everything, type PageKind } from "./everything";
 
 const FIRST_LOOK = 800; // ms
 const SPARE = 200; // ms the page needs to show what came last
-const BRIEF = 5 * 60; // seconds an incomplete page is kept
+const BRIEF = 10 * 60; // seconds an incomplete page is kept
 
 const tried = new Set<string>();
 const triedBefore = cached("tried", YEAR, async (path: string) => {
