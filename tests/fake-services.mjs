@@ -44,7 +44,7 @@ function edition(a) {
   };
 }
 
-function musicbrainz(url) {
+async function musicbrainz(url) {
   const [, , , kind, id] = url.pathname.split("/");
   const query = url.searchParams;
   if (kind === "artist" && id === IDA) return json({ id, name: PEOPLE.bass[1], relations: [
@@ -56,6 +56,7 @@ function musicbrainz(url) {
   if (kind === "release-group") return json({ "release-groups": ALBUMS.filter((a) => a.title.toLowerCase().includes((query.get("query") ?? "").toLowerCase()))
     .map((a) => ({ id: a.id, title: a.title, "primary-type": "Album", "first-release-date": a.date, "artist-credit": artistCredit(a) })) });
   if (kind === "release" && query.get("release-group") === BUSY) return json({}, 503);
+  if (albumOf(query.get("release-group"))?.slowCredits) await new Promise((r) => setTimeout(r, 1500));
   if (kind === "release" && query.get("release-group")) return json({ releases: [albumOf(query.get("release-group"))].filter(Boolean).map(edition) });
   if (kind === "release") return json({ releases: [] });
 }

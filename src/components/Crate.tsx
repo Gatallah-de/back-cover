@@ -124,7 +124,7 @@ export default function Crate({ sleeves, children }: { sleeves: Sleeve[]; childr
                     </div>
                     <div className="card">
                       <h2>
-                        <Link href={href} onClick={(e) => click(e, sleeve)}>
+                        <Link href={href} prefetch={false} onClick={(e) => click(e, sleeve)}>
                           {title}
                         </Link>
                       </h2>

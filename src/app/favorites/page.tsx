@@ -27,7 +27,7 @@ export default function FavoritesPage() {
         <Paint />
         <h1 className="name">Favourites</h1>
         <p>Nothing saved yet. Open an artist or album and press “Add to favourites”. The list stays in this browser.</p>
-        <Link href="/" className="button">Look at some records</Link>
+        <Link href="/" prefetch={false} className="button">Look at some records</Link>
       </div>
     );
   }

@@ -12,9 +12,9 @@ export default function Header() {
   const path = usePathname();
   return (
     <header className="wrap top">
-      <Link href="/" className="brand">Back Cover</Link>
+      <Link href="/" prefetch={false} className="brand">Back Cover</Link>
       <nav aria-label="Main">
-        {MENU.map(([href, label]) => <Link key={href} href={href} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>{label}</Link>)}
+        {MENU.map(([href, label]) => <Link key={href} href={href} prefetch={false} aria-current={path === href ? "page" : path.startsWith(`${href}/`) ? "true" : undefined}>{label}</Link>)}
       </nav>
       {path !== "/" && <Search key={path} />}
     </header>

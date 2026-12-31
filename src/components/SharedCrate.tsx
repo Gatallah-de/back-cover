@@ -30,7 +30,7 @@ export default function SharedCrate() {
         {items === null && (
           <>
             <p>This link is broken or incomplete. Ask for it again.</p>
-            <Link href="/favorites" className="button">Your own favourites</Link>
+            <Link href="/favorites" prefetch={false} className="button">Your own favourites</Link>
           </>
         )}
       </div>
